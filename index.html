@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CNIC A4 sheet maker</title>
+<style>
+:root{--bg:#e8eeea;--panel:#fff;--ink:#14302a;--accent:#0b6b4f;--line:#b9c9c1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10201b;--panel:#182d26;--ink:#e6f0eb;--accent:#4cc59c;--line:#35544a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10201b;--panel:#182d26;--ink:#e6f0eb;--accent:#4cc59c;--line:#35544a;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.bar{max-width:840px;margin:auto;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:20px;margin:0;width:100%}
+label{border:1px dashed var(--accent);background:var(--panel);border-radius:8px;padding:10px 14px;cursor:pointer;flex:1 1 200px}
+input[type=file]{display:block;width:100%;margin-top:6px}
+.opt{display:flex;gap:6px;align-items:center}
+p{margin:0;width:100%}
+.wrap{padding:0 16px 24px;container-type:inline-size;max-width:840px;margin:auto}
+.page{width:210mm;height:297mm;background:#fff;margin:0 auto 16px;display:grid;grid-template-columns:repeat(2,98mm);grid-template-rows:repeat(4,62mm);gap:6mm 5mm;place-content:center;zoom:1}
+.card{border:1px dashed #bbb;overflow:hidden}
+.card img{width:100%;height:100%;display:block;object-fit:fill}
+.nocut .card{border-color:transparent}
+@media screen{@container (max-width:800px){.page{zoom:.75}}@container (max-width:600px){.page{zoom:.55}}@container (max-width:450px){.page{zoom:.4}}}
+@page{size:A4;margin:0}
+@media print{
+:root{padding:0}body{background:#fff}
+.bar{display:none}.wrap{padding:0;max-width:none;container-type:normal}
+.page{margin:0;zoom:1;break-after:page;height:296.5mm}
+.page:last-child{break-after:auto}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+<h1>CNIC A4 sheet maker</h1>
+<label>Front side<input type="file" accept="image/*" data-page="front"></label>
+<label>Back side<input type="file" accept="image/*" data-page="back"></label>
+<span class="opt"><input type="checkbox" id="cut" checked> Show cutting lines</span>
+<button type="button" onclick="window.print()" style="font:inherit;padding:8px 18px;border:0;border-radius:8px;background:var(--accent);color:var(--bg);cursor:pointer">Print or save as PDF</button>
+<p>Choose A4 and 100% scale when printing. Your images stay in this browser.</p>
+</div>
+<div class="wrap" id="wrap">
+<div class="page" id="front"></div>
+<div class="page" id="back"></div>
+</div>
+<script>
+for (const id of ['front','back']) document.getElementById(id).innerHTML = '<div class="card"></div>'.repeat(8);
+document.querySelectorAll('[data-page]').forEach(input => input.onchange = () => {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => document.querySelectorAll('#' + input.dataset.page + ' .card').forEach(c => {
+    const img = new Image();
+    img.src = reader.result;
+    img.alt = 'ID card ' + input.dataset.page;
+    c.replaceChildren(img);
+  });
+  reader.readAsDataURL(file);
+});
+document.getElementById('cut').onchange = e => document.getElementById('wrap').classList.toggle('nocut', !e.target.checked);
+</script>
+</body>
+</html>
